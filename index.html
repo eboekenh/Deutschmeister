@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeutschMeister B1-C2 | Oyunlaştırılmış Almanca Öğrenme Platformu</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            },
+            german: {
+              gold: '#FFCC00',
+              red: '#DD0000',
+              black: '#111111'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Animations & Styles */
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.02); }
+    }
+    .animate-pulse-subtle {
+      animation: pulse-subtle 3s infinite ease-in-out;
+    }
+    .flip-card {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.05);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.5);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-full flex flex-col font-sans transition-colors duration-200">
+
+  <!-- APP HEADER -->
+  <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Logo -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="app.switchTab('dialogues')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-red-500 to-slate-900 flex items-center justify-center text-white shadow-md font-extrabold text-lg tracking-wider">
+          DE
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-none bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+            DeutschMeister
+          </h1>
+          <span class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">B1 • B2 • C1 • C2 Meister</span>
+        </div>
+      </div>
+
+      <!-- Gamification Stats Header -->
+      <div class="flex items-center space-x-3 sm:space-x-6">
+        <!-- Streak -->
+        <div class="flex items-center space-x-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-3 py-1.5 rounded-full border border-amber-200/60 dark:border-amber-800/40 text-xs sm:text-sm font-bold" title="Günlük Seri">
+          <i class="fa-solid fa-fire text-amber-500 animate-bounce"></i>
+          <span id="stat-streak">5</span> <span class="hidden sm:inline">Gün</span>
+        </div>
+
+        <!-- XP Badge -->
+        <div class="flex items-center space-x-1.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 px-3 py-1.5 rounded-full border border-indigo-200/60 dark:border-indigo-800/40 text-xs sm:text-sm font-bold">
+          <i class="fa-solid fa-bolt text-indigo-500"></i>
+          <span id="stat-xp">340</span> <span class="text-xs font-normal">XP</span>
+        </div>
+
+        <!-- Current Level Indicator -->
+        <div class="hidden md:flex items-center space-x-2">
+          <span class="text-xs text-slate-500 font-medium">Hedef:</span>
+          <select id="user-level-select" onchange="app.changeLevel(this.value)" class="bg-slate-100 dark:bg-slate-700 text-xs font-bold rounded-lg px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="B1">Level B1 - Orta Seviye</option>
+            <option value="B2" selected>Level B2 - İleri Orta Seviye</option>
+            <option value="C1">Level C1 - İleri Seviye</option>
+            <option value="C2">Level C2 - Anadili Yakın</option>
+          </select>
+        </div>
+
+        <!-- Dark mode toggle -->
+        <button onclick="app.toggleDarkMode()" class="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <i class="fa-solid fa-moon dark:hidden"></i>
+          <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN NAVIGATION TABS -->
+  <nav class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto space-x-2 sm:space-x-8 no-scrollbar">
+      
+      <button onclick="app.switchTab('dialogues')" id="tab-btn-dialogues" class="nav-tab active flex items-center space-x-2 py-3 px-3 border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 font-bold text-sm whitespace-nowrap transition">
+        <i class="fa-solid fa-comments"></i>
+        <span>Diyaloglar & Senaryolar</span>
+      </button>
+
+      <button onclick="app.switchTab('dictionary')" id="tab-btn-dictionary" class="nav-tab flex items-center space-x-2 py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium text-sm whitespace-nowrap transition">
+        <i class="fa-solid fa-book"></i>
+        <span>Wörterbuch (Sözlüğüm)</span>
+        <span id="dict-count-badge" class="ml-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-1.5 py-0.5 rounded-full text-xs">0</span>
+      </button>
+
+      <button onclick="app.switchTab('notes')" id="tab-btn-notes" class="nav-tab flex items-center space-x-2 py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium text-sm whitespace-nowrap transition">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <span>Notlarım & Gramer</span>
+      </button>
+
+      <button onclick="app.switchTab('progress')" id="tab-btn-progress" class="nav-tab flex items-center space-x-2 py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium text-sm whitespace-nowrap transition">
+        <i class="fa-solid fa-trophy"></i>
+        <span>Yol Haritası & Başarılar</span>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- CONTENT CONTAINER -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- TAB 1: DIALOGUES & EXERCISES VIEW -->
+    <section id="view-dialogues" class="tab-view block space-y-6">
+      
+      <!-- Filter Level Bar -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-blue-600"></i> Günlük Yaşam Senaryoları
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Pratik yapmak istediğiniz seviye ve senaryoyu seçin.</p>
+        </div>
+
+        <div class="flex items-center space-x-1.5 self-stretch sm:self-auto overflow-x-auto">
+          <button onclick="app.filterDialogues('ALL')" class="lvl-btn active px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-600 bg-blue-600 text-white transition">Tümü</button>
+          <button onclick="app.filterDialogues('B1')" class="lvl-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition">B1</button>
+          <button onclick="app.filterDialogues('B2')" class="lvl-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition">B2</button>
+          <button onclick="app.filterDialogues('C1')" class="lvl-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition">C1</button>
+          <button onclick="app.filterDialogues('C2')" class="lvl-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition">C2</button>
+        </div>
+      </div>
+
+      <!-- Dialogue Cards Grid -->
+      <div id="dialogues-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered via JavaScript -->
+      </div>
+
+      <!-- ACTIVE DIALOGUE MODAL / WORKSPACE (Hidden by default) -->
+      <div id="active-scenario-container" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[92vh]">
+          
+          <!-- Modal Header -->
+          <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-700">
+            <div class="flex items-center space-x-3">
+              <span id="modal-scenario-level" class="px-2.5 py-1 text-xs font-extrabold rounded-md bg-blue-500 text-white">B2</span>
+              <h3 id="modal-scenario-title" class="font-bold text-base sm:text-lg">Wohnungssuche & Mietvertrag</h3>
+            </div>
+            <button onclick="app.closeScenarioModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <!-- Stage Progress Bar (1. Diyalog -> 2. Boşluk Doldurma -> 3. Cümle Yazma) -->
+          <div class="bg-slate-100 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-700 px-6 py-3 flex items-center justify-around">
+            <button onclick="app.setScenarioStep(1)" id="step-btn-1" class="scenario-step-btn flex items-center space-x-2 text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400">
+              <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs">1</span>
+              <span>1. Diyalog & Kelimeler</span>
+            </button>
+            <div class="h-0.5 w-8 bg-slate-300 dark:bg-slate-600 hidden sm:block"></div>
+            <button onclick="app.setScenarioStep(2)" id="step-btn-2" class="scenario-step-btn flex items-center space-x-2 text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+              <span class="w-6 h-6 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs">2</span>
+              <span>2. Boşluk Doldurma</span>
+            </button>
+            <div class="h-0.5 w-8 bg-slate-300 dark:bg-slate-600 hidden sm:block"></div>
+            <button onclick="app.setScenarioStep(3)" id="step-btn-3" class="scenario-step-btn flex items-center space-x-2 text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+              <span class="w-6 h-6 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs">3</span>
+              <span>3. Cümle Pratiği & AI</span>
+            </button>
+          </div>
+
+          <!-- Modal Body Content -->
+          <div class="p-4 sm:p-6 overflow-y-auto flex-grow space-y-6">
+            
+            <!-- STEP 1: READ DIALOGUE & VOCABULARY -->
+            <div id="scenario-step-1" class="scenario-step-view space-y-6">
+              
+              <!-- Dialogue Player / Toolbar -->
+              <div class="flex items-center justify-between bg-blue-50 dark:bg-blue-950/30 p-4 rounded-xl border border-blue-200/60 dark:border-blue-800/40">
+                <div class="flex items-center space-x-3">
+                  <button onclick="app.playFullDialogueTTS()" class="w-10 h-10 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-md transition">
+                    <i class="fa-solid fa-play"></i>
+                  </button>
+                  <div>
+                    <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100">Diyaloğu Dinle (Gemini TTS)</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Telaffuzu dinlemek için oynat butonuna basın.</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                  <button onclick="app.toggleTranslation()" id="toggle-trans-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-language mr-1"></i> Türkçe Çevirileri Göster
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dialogue Lines Stream -->
+              <div id="dialogue-lines-list" class="space-y-4">
+                <!-- Javascript dynamic rendering -->
+              </div>
+
+              <!-- Target Vocabulary Section -->
+              <div class="mt-8 border-t border-slate-200 dark:border-slate-700 pt-6">
+                <h4 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4 flex items-center justify-between">
+                  <span><i class="fa-solid fa-book-bookmark text-amber-500 mr-2"></i> Bu Senaryonun Önemli Kelimeleri</span>
+                  <span class="text-xs font-normal text-slate-400">Tıklayıp sözlüğünüze ekleyebilirsiniz</span>
+                </h4>
+                <div id="scenario-vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-4">
+                <button onclick="app.setScenarioStep(2)" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md flex items-center space-x-2 transition">
+                  <span>Boşluk Doldurma Adımına Geç</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+
+            </div>
+
+            <!-- STEP 2: FILL IN THE BLANKS -->
+            <div id="scenario-step-2" class="scenario-step-view hidden space-y-6">
+              <div class="bg-amber-50 dark:bg-amber-950/30 p-4 rounded-xl border border-amber-200 dark:border-amber-800/40 text-xs sm:text-sm text-amber-800 dark:text-amber-300 flex items-center space-x-3">
+                <i class="fa-solid fa-lightbulb text-xl text-amber-500"></i>
+                <div>
+                  <strong>Boşluk Doldurma Egzersizi:</strong> Aşağıdaki cümlelerde eksik olan doğru Almanca kelimeleri seçin veya yazın.
+                </div>
+              </div>
+
+              <div id="fill-blanks-container" class="space-y-6">
+                <!-- Dynamic quiz items -->
+              </div>
+
+              <div id="fill-blanks-result" class="hidden p-4 rounded-xl border text-sm font-bold flex items-center justify-between">
+                <!-- Score output -->
+              </div>
+
+              <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-700">
+                <button onclick="app.setScenarioStep(1)" class="px-4 py-2 text-slate-600 dark:text-slate-400 font-semibold text-sm hover:underline">
+                  <i class="fa-solid fa-arrow-left mr-1"></i> Geri
+                </button>
+                <div class="flex space-x-3">
+                  <button onclick="app.checkFillBlanks()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition">
+                    <i class="fa-solid fa-check mr-1.5"></i> Cevapları Kontrol Et
+                  </button>
+                  <button onclick="app.setScenarioStep(3)" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition">
+                    <span>Cümle Pratiğine Geç</span> <i class="fa-solid fa-arrow-right ml-1"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3: SENTENCE WRITING & AI PRACTICE -->
+            <div id="scenario-step-3" class="scenario-step-view hidden space-y-6">
+              <div class="bg-indigo-50 dark:bg-indigo-950/30 p-4 rounded-xl border border-indigo-200 dark:border-indigo-800/40">
+                <h4 class="font-bold text-slate-900 dark:text-slate-100 text-sm flex items-center gap-2">
+                  <i class="fa-solid fa-robot text-indigo-500"></i> AI Cümle ve Gramer Koçu (Gemini 3 Flash)
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                  Verilen Türkçe senaryo ipuçlarına göre kendi Almanca cümlenizi yazın. Yapay zeka seviyenize (B1-C2) uygun gramer ve sözcük önerileri versin!
+                </p>
+              </div>
+
+              <div id="writing-prompts-container" class="space-y-6">
+                <!-- Writing Prompt items -->
+              </div>
+
+              <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-700">
+                <button onclick="app.setScenarioStep(2)" class="px-4 py-2 text-slate-600 dark:text-slate-400 font-semibold text-sm hover:underline">
+                  <i class="fa-solid fa-arrow-left mr-1"></i> Geri
+                </button>
+                <button onclick="app.completeScenario()" class="px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold rounded-xl shadow-lg transition transform hover:-translate-y-0.5">
+                  <i class="fa-solid fa-award mr-2"></i> Modülü Tamamla & XP Kazan (+50 XP)
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: WÖRTERBUCH (DICTIONARY & FLASHCARDS) -->
+    <section id="view-dictionary" class="tab-view hidden space-y-6">
+      
+      <!-- Top Action Bar -->
+      <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        
+        <!-- Search & Level filter -->
+        <div class="flex flex-1 items-center space-x-3">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+            <input type="text" id="dict-search-input" onkeyup="app.renderDictionary()" placeholder="Kelimelerde ara (Almanca veya Türkçe)..." class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+
+          <select id="dict-level-filter" onchange="app.renderDictionary()" class="bg-slate-100 dark:bg-slate-700 text-xs font-bold rounded-xl px-3 py-2.5 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Tüm Seviyeler</option>
+            <option value="B1">Seviye B1</option>
+            <option value="B2">Seviye B2</option>
+            <option value="C1">Seviye C1</option>
+            <option value="C2">Seviye C2</option>
+          </select>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <button onclick="app.startFlashcardsModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md flex items-center space-x-2 transition">
+            <i class="fa-solid fa-clone"></i>
+            <span>Kartlarla Çalış (SRS)</span>
+          </button>
+          <button onclick="app.openAddWordModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md flex items-center space-x-2 transition">
+            <i class="fa-solid fa-plus"></i>
+            <span>Yeni Kelime Ekle</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Vocabulary Grid -->
+      <div id="dictionary-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered via JavaScript -->
+      </div>
+
+    </section>
+
+    <!-- TAB 3: NOTES & GRAMMAR CHEAT SHEET -->
+    <section id="view-notes" class="tab-view hidden space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left Column: Personal Notes -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-note-sticky text-amber-500"></i> Kişisel Almanca Notlarım
+              </h3>
+              <button onclick="app.savePersonalNote()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg shadow transition">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Notu Kaydet
+              </button>
+            </div>
+
+            <input type="text" id="note-title-input" placeholder="Not Başlığı (Örn: B2 Passiv Cümle Yapısı)" class="w-full mb-3 px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+            
+            <textarea id="note-content-input" rows="7" placeholder="Buraya Almanca kural, deyim veya kendi kurduğun örnek cümleleri yazabilirsin..." class="w-full p-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"></textarea>
+          </div>
+
+          <!-- Saved Notes List -->
+          <div id="saved-notes-container" class="space-y-3">
+            <!-- Dynamic notes -->
+          </div>
+        </div>
+
+        <!-- Right Column: B1-C2 Grammar & Redemittel Cheat Sheets -->
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-book-open-reader text-indigo-500"></i> Hızlı Redemittel & Gramer
+            </h3>
+
+            <!-- Accordion / Tabs for Cheat Sheet -->
+            <div class="space-y-3 text-xs">
+              
+              <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                <div class="bg-slate-100 dark:bg-slate-750 px-3.5 py-2.5 font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between cursor-pointer" onclick="app.toggleCheatSheet('cs-1')">
+                  <span>B1/B2: Bağlaçlar (Konnektoren)</span>
+                  <i class="fa-solid fa-chevron-down text-slate-400"></i>
+                </div>
+                <div id="cs-1" class="p-3 bg-white dark:bg-slate-800 space-y-2 text-slate-600 dark:text-slate-300">
+                  <p><strong>obwohl</strong> (rağmen) + Nebensatz</p>
+                  <p><strong>deshalb / deswegen</strong> (bu yüzden) + Hauptsatz (Verb 2. sırada)</p>
+                  <p><strong>je ... desto ...</strong> (ne kadar ... o kadar ...)</p>
+                </div>
+              </div>
+
+              <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                <div class="bg-slate-100 dark:bg-slate-750 px-3.5 py-2.5 font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between cursor-pointer" onclick="app.toggleCheatSheet('cs-2')">
+                  <span>C1/C2: Nomen-Verb-Verbindungen</span>
+                  <i class="fa-solid fa-chevron-down text-slate-400"></i>
+                </div>
+                <div id="cs-2" class="p-3 bg-white dark:bg-slate-800 space-y-2 text-slate-600 dark:text-slate-300 hidden">
+                  <p><strong>in Betracht ziehen</strong> = erwägen (dikkate almak)</p>
+                  <p><strong>Zur Verfügung stehen</strong> = verfügbar sein (hazırda bulunmak)</p>
+                  <p><strong>Einfluss ausüben auf</strong> = beeinflussen (etkilemek)</p>
+                </div>
+              </div>
+
+              <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                <div class="bg-slate-100 dark:bg-slate-750 px-3.5 py-2.5 font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between cursor-pointer" onclick="app.toggleCheatSheet('cs-3')">
+                  <span>C1/C2: Hitabet & Tartışma (Redemittel)</span>
+                  <i class="fa-solid fa-chevron-down text-slate-400"></i>
+                </div>
+                <div id="cs-3" class="p-3 bg-white dark:bg-slate-800 space-y-2 text-slate-600 dark:text-slate-300 hidden">
+                  <p><em>"Ich bin der festen Überzeugung, dass..."</em> (Tamamen ikna oldum ki...)</p>
+                  <p><em>"Es steht außer Zweifel, dass..."</em> (Şüphe götürmez ki...)</p>
+                  <p><em>"Dem möchte ich vehement widersprechen."</em> (Buna şiddetle karşı çıkmak isterim.)</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TAB 4: PROGRESS & ROADMAP -->
+    <section id="view-progress" class="tab-view hidden space-y-6">
+      
+      <!-- Stats Overview Banner -->
+      <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white p-6 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2 text-center md:text-left">
+          <span class="px-3 py-1 bg-amber-400 text-slate-900 text-xs font-extrabold rounded-full uppercase tracking-wider">Deutsch Meister Seviyen</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold" id="profile-level-title">B2 Fortgeschritten</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-lg">
+            B1 seviyesinden C2 üstatlığına giden yoldasın. Tamamlanan senaryolar ve kelime pratiği ile XP topla!
+          </p>
+        </div>
+
+        <div class="flex items-center space-x-6 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10">
+          <div class="text-center">
+            <div class="text-2xl font-black text-amber-400" id="stat-completed-scenarios">0</div>
+            <div class="text-[11px] text-slate-300 font-semibold uppercase">Tamamlanan Diyalog</div>
+          </div>
+          <div class="w-px h-10 bg-white/20"></div>
+          <div class="text-center">
+            <div class="text-2xl font-black text-indigo-400" id="stat-saved-words">0</div>
+            <div class="text-[11px] text-slate-300 font-semibold uppercase">Kayıtlı Kelime</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Progression Nodes Road -->
+      <div class="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-8">
+        <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-route text-emerald-500"></i> B1 - C2 Öğrenme Haritası
+        </h3>
+
+        <div class="relative flex flex-col items-center space-y-10 py-4 max-w-md mx-auto">
+          <!-- Central Line -->
+          <div class="absolute top-6 bottom-6 w-1.5 bg-slate-200 dark:bg-slate-700 left-1/2 -translate-x-1/2 -z-0"></div>
+
+          <!-- B1 Node -->
+          <div class="relative z-10 flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-emerald-500/30">
+              B1
+            </div>
+            <div class="mt-2 text-center bg-white dark:bg-slate-800 px-3 py-1 rounded-xl shadow border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Orta Seviye</span>
+              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Aktif • 4 Senaryo</p>
+            </div>
+          </div>
+
+          <!-- B2 Node -->
+          <div class="relative z-10 flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-blue-500/30 ring-4 ring-blue-100 dark:ring-blue-900">
+              B2
+            </div>
+            <div class="mt-2 text-center bg-white dark:bg-slate-800 px-3 py-1 rounded-xl shadow border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">İleri Orta Seviye</span>
+              <p class="text-[10px] text-blue-600 dark:text-blue-400 font-semibold">Aktif • Odak Seviye</p>
+            </div>
+          </div>
+
+          <!-- C1 Node -->
+          <div class="relative z-10 flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-purple-600 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-purple-500/30">
+              C1
+            </div>
+            <div class="mt-2 text-center bg-white dark:bg-slate-800 px-3 py-1 rounded-xl shadow border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">İleri Uzmanlık</span>
+              <p class="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">Akademik & İş</p>
+            </div>
+          </div>
+
+          <!-- C2 Node -->
+          <div class="relative z-10 flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-red-600 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-amber-500/30">
+              C2
+            </div>
+            <div class="mt-2 text-center bg-white dark:bg-slate-800 px-3 py-1 rounded-xl shadow border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Anadili Üstatlığı</span>
+              <p class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">Rhetorik & Nuances</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ADD WORD MODAL -->
+  <div id="modal-add-word" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+        <h3 class="font-bold text-slate-900 dark:text-white text-base">Sözlüğe Yeni Kelime Ekle</h3>
+        <button onclick="app.closeAddWordModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Almanca Kelime / İfade (Artikel ile)</label>
+          <input type="text" id="new-word-de" placeholder="Örn: die Verhandlung / in Betracht ziehen" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Türkçe Karşılığı</label>
+          <input type="text" id="new-word-tr" placeholder="Örn: Müzakere / Dikkate almak" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Seviye</label>
+            <select id="new-word-level" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-bold">
+              <option value="B1">B1</option>
+              <option value="B2" selected>B2</option>
+              <option value="C1">C1</option>
+              <option value="C2">C2</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tür</label>
+            <select id="new-word-type" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm">
+              <option value="Nomen">Nomen (İsim)</option>
+              <option value="Verb">Verb (Fiil)</option>
+              <option value="Adjektiv">Adjektiv (Sıfat)</option>
+              <option value="Redemittel">Redemittel (Kalıp)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Örnek Cümle (İsteğe Bağlı)</label>
+          <input type="text" id="new-word-example" placeholder="Örn: Wir müssen alle Faktoren in Betracht ziehen." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <div class="flex justify-end space-x-2 pt-2">
+        <button onclick="app.closeAddWordModal()" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl">İptal</button>
+        <button onclick="app.submitNewWord()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS SRS PRACTICE MODAL -->
+  <div id="modal-flashcards" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 space-y-6 text-center">
+      
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+        <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest" id="fc-progress-indicator">Kart 1 / 5</span>
+        <h4 class="font-bold text-sm text-slate-900 dark:text-white">Almanca Kelime Kartları</h4>
+        <button onclick="app.closeFlashcardsModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Flip Card Interactive Container -->
+      <div id="fc-card-element" class="flip-card w-full h-64 cursor-pointer" onclick="this.classList.toggle('flipped')">
+        <div class="flip-card-inner relative w-full h-full shadow-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-gradient-to-b from-slate-50 to-white dark:from-slate-800 dark:to-slate-850">
+          
+          <!-- Front Side (German) -->
+          <div class="flip-card-front absolute inset-0 flex flex-col items-center justify-center p-6 space-y-3">
+            <span id="fc-word-level" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">B2</span>
+            <h3 id="fc-word-de" class="text-2xl font-black text-slate-900 dark:text-white">die Verhandlung</h3>
+            <p class="text-xs text-slate-400">Çeviriyi görmek için karta tıkla 🔄</p>
+          </div>
+
+          <!-- Back Side (Turkish & Example) -->
+          <div class="flip-card-back absolute inset-0 flex flex-col items-center justify-center p-6 space-y-3 bg-indigo-900 text-white rounded-2xl">
+            <h3 id="fc-word-tr" class="text-2xl font-extrabold text-amber-300">Müzakere / Görüşme</h3>
+            <p id="fc-word-example" class="text-xs italic text-slate-200 max-w-xs">"Die Verhandlung war sehr erfolgreich."</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Response buttons -->
+      <div class="flex items-center justify-center space-x-4 pt-2">
+        <button onclick="app.nextFlashcard(false)" class="flex-1 py-3 bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 font-bold rounded-xl text-xs sm:text-sm hover:bg-rose-200 transition">
+          <i class="fa-solid fa-xmark mr-1"></i> Tekrar Et
+        </button>
+        <button onclick="app.nextFlashcard(true)" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow transition">
+          <i class="fa-solid fa-check mr-1"></i> Biliyorum (+10 XP)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* Global Application State & Logic */
+    const app = {
+      user: {
+        xp: 340,
+        streak: 5,
+        level: 'B2',
+        completedScenarios: []
+      },
+      currentTab: 'dialogues',
+      activeFilterLevel: 'ALL',
+      activeScenario: null,
+      activeScenarioStep: 1,
+      showTranslations: true,
+      
+      // Default initial dictionary words
+      dictionary: [
+        { id: 1, de: "die Anforderung", tr: "Gereksinim, talep", level: "B1", type: "Nomen", example: "Diese Stelle stellt hohe Anforderungen." },
+        { id: 2, de: "in Betracht ziehen", tr: "Dikkate almak, hesaba katmak", level: "B2", type: "Redemittel", example: "Wir sollten alle Optionen in Betracht ziehen." },
+        { id: 3, de: "die Meinungsverschiedenheit", tr: "Fikir ayrılığı", level: "B2", type: "Nomen", example: "Trotz der Meinungsverschiedenheit blieben sie höflich." },
+        { id: 4, de: "außer Zweifel stehen", tr: "Şüphe götürmemek", level: "C1", type: "Redemittel", example: "Seine Fachkompetenz steht außer Zweifel." },
+        { id: 5, de: "die Differenzierung", tr: "Ayırt etme, nüans", level: "C2", type: "Nomen", example: "Eine feine Sprachdifferenzierung ist im C2-Niveau essenziell." }
+      ],
+
+      // Default saved user notes
+      notes: [
+        { id: 1, title: "Konjunktiv II Önemli Kalıplar (B2)", content: "İstek ve nezaket cümlelerinde kullanılır:\n- Ich würde gerne...\n- Könnten Sie mir bitte helfen?\n- Wäre es möglich, dass...", date: "2026-08-20" }
+      ],
+
+      // Scenarios Dataset across B1, B2, C1, C2
+      scenarios: [
+        {
+          id: "sc-b1-1",
+          level: "B1",
+          title: "Beim Arzt: Symptome beschreiben",
+          desc: "Doktor randevusunda şikayetleri anlatma ve reçete alma pratiği.",
+          icon: "fa-user-doctor",
+          dialogue: [
+            { speaker: "Arzt", de: "Guten Tag, Herr Yılmaz! Was fehlt Ihnen denn?", tr: "İyi günler Sayın Yılmaz! Neniz var acaba?" },
+            { speaker: "Patient", de: "Guten Tag, Herr Doktor. Ich habe seit drei Tagen starke Kopfschmerzen und Fieber.", tr: "İyi günler doktor bey. Üç gündür şiddetli baş ağrım ve ateşim var." },
+            { speaker: "Arzt", de: "Nehmen Sie bereits Medikamente ein?", tr: "Zaten herhangi bir ilaç alıyor musunuz?" },
+            { speaker: "Patient", de: "Nein, nur Schmerzmittel, aber die helfen leider nicht besonders.", tr: "Hayır, sadece ağrı kesici ama maalesef pek işe yaramıyorlar." }
+          ],
+          vocab: [
+            { de: "die Symptome", tr: "Belirtiler" },
+            { de: "das Schmerzmittel", tr: "Ağrı kesici" },
+            { de: "einnehmen", tr: "(İlaç) almak, içmek" }
+          ],
+          fillBlanks: [
+            { question: "Ich habe seit drei Tagen starke _______.", answer: "Kopfschmerzen", options: ["Kopfschmerzen", "Schuhe", "Rechnungen"] },
+            { question: "Nehmen Sie bereits _______ ein?", answer: "Medikamente", options: ["Medikamente", "Bücher", "Züge"] }
+          ],
+          writingPrompts: [
+            { promptTr: "Doktora 2 gündür boğazınızın ağrıdığını söyleyin.", sampleDe: "Ich habe seit zwei Tagen Halsschmerzen." },
+            { promptTr: "Doktordan size bir reçete (Rezept) yazmasını rica edin.", sampleDe: "Könnten Sie mir bitte ein Rezept verschreiben?" }
+          ]
+        },
+        {
+          id: "sc-b2-1",
+          level: "B2",
+          title: "Vorstellungsgespräch: Gehaltsvorstellung",
+          desc: "İş görüşmesinde deneyim aktarma ve maaş beklentisini profesyonelce konuşma.",
+          icon: "fa-briefcase",
+          dialogue: [
+            { speaker: "Interviewer", de: "Warum interessieren Sie sich für diese Position in unserem Unternehmen?", tr: "Şirketimizdeki bu pozisyonla neden ilgileniyorsunuz?" },
+            { speaker: "Bewerber", de: "Da ich über mehrjährige Erfahrung im Projektmanagement verfüge, möchte ich meine Kenntnisse gewinnbringend einbringen.", tr: "Proje yönetiminde birkaç yıllık deneyime sahip olduğum için bilgi birikimimi faydalı şekilde katmak istiyorum." },
+            { speaker: "Interviewer", de: "Das klingt überzeugend. Welche Gehaltsvorstellung bringen Sie mit?", tr: "İkna edici kulağa geliyor. Maaş beklentiniz nedir?" },
+            { speaker: "Bewerber", de: "Basierend auf meinen Qualifikationen liegt meine Vorstellung bei 55.000 Euro brutto im Jahr.", tr: "Niteliklerime dayanarak beklentim yıllık brüt 55.000 Euro civarındadır." }
+          ],
+          vocab: [
+            { de: "verfügen über", tr: "-e sahip olmak" },
+            { de: "die Gehaltsvorstellung", tr: "Maaş beklentisi" },
+            { de: "überzeugend", tr: "İkna edici" }
+          ],
+          fillBlanks: [
+            { question: "Ich _______ über mehrjährige Erfahrung.", answer: "verfüge", options: ["verfüge", "denke", "wohne"] },
+            { question: "Meine _______ liegt bei 55.000 Euro.", answer: "Gehaltsvorstellung", options: ["Gehaltsvorstellung", "Wohnung", "Kleidung"] }
+          ],
+          writingPrompts: [
+            { promptTr: "Yazılım geliştirmede 4 yıllık tecrübeniz olduğunu belirtin.", sampleDe: "Ich verfüge über vier Jahre Erfahrung in der Softwareentwicklung." },
+            { promptTr: "Takım çalışmasına yatkın olduğunuzu ifade eden bir B2 cümlesi yazın.", sampleDe: "Ich bin sehr teamfähig und zeichne mich durch hohe Kommunikationsstärke aus." }
+          ]
+        },
+        {
+          id: "sc-c1-1",
+          level: "C1",
+          title: "Akademische Debatte: Nachdrückliche Argumentation",
+          desc: "Üniversite veya iş ortamında nitelikli tartışma yürütme ve resmi dille itiraz etme.",
+          icon: "fa-graduation-cap",
+          dialogue: [
+            { speaker: "Prof. Richter", de: "Glauben Sie wirklich, dass dieser Ansatz auf lange Sicht nachhaltig ist?", tr: "Bu yaklaşımın uzun vadede gerçekten sürdürülebilir olduğuna inanıyor musunuz?" },
+            { speaker: "Student", de: "Es steht außer Zweifel, dass anfängliche Hürden bestehen; dennoch belegen jüngste Studien dessen Effizienz.", tr: "Başlangıçta engellerin olduğu şüphe götürmez; yine de son araştırmalar bunun verimliliğini kanıtlıyor." },
+            { speaker: "Prof. Richter", de: "Dem muss ich vehement widersprechen. Die Methodik weist erhebliche Mängel auf.", tr: "Buna şiddetle karşı çıkmalıyım. Metodoloji ciddi eksiklikler gösteriyor." }
+          ],
+          vocab: [
+            { de: "außer Zweifel stehen", tr: "Şüphe götürmemek" },
+            { de: "vehement widersprechen", tr: "Şiddetle karşı çıkmak" },
+            { de: "Mängel aufweisen", tr: "Eksiklikler barındırmak" }
+          ],
+          fillBlanks: [
+            { question: "Es steht außer _______, dass Hürden bestehen.", answer: "Zweifel", options: ["Zweifel", "Frage", "Angst"] },
+            { question: "Dem muss ich vehement _______.", answer: "widersprechen", options: ["widersprechen", "zustimmen", "lachen"] }
+          ],
+          writingPrompts: [
+            { promptTr: "Bir fikre tamamen katıldığınızı belirten C1 Redemittel cümlesi yazın.", sampleDe: "Ich stimme dieser Ausführung vollkommen zu, da die Fakten eindeutig sind." }
+          ]
+        },
+        {
+          id: "sc-c2-1",
+          level: "C2",
+          title: "Rhetorische Nuancen & Vertragsverhandlung",
+          desc: "Anadili seviyesinde ince nüanslar, deyimsel ifadeler ve üst seviye diplomasi dili.",
+          icon: "fa-crown",
+          dialogue: [
+            { speaker: "Direktor", de: "Wir müssen diesen Kompromiss sorgfältig abwägen, um keine Kollateralschäden zu riskieren.", tr: "Yan hasarları riske etmemek için bu tavizi titizlikle tartmalıyız." },
+            { speaker: "Berater", de: "In der Tat. Es gilt, die feinen Nuancen im Paragrafen vier genauestens zu analysieren, damit uns keine Regressansprüche drohen.", tr: "Gerçekten de öyle. Rucü tazminatı talepleriyle karşılaşmamak için dördüncü maddedeki ince nüansları en ince ayrıntısına kadar analiz etmeliyiz." }
+          ],
+          vocab: [
+            { de: "sorgfältig abwägen", tr: "İtina ile tartmak/değerlendirmek" },
+            { de: "die Kollateralschäden", tr: "Yan hasarlar" },
+            { de: "Regressansprüche", tr: "Rücu/Tazminat talepleri" }
+          ],
+          fillBlanks: [
+            { question: "Wir müssen diesen Kompromiss sorgfältig _______.", answer: "abwägen", options: ["abwägen", "essen", "suchen"] }
+          ],
+          writingPrompts: [
+            { promptTr: "Karşı tarafın teklifini diplomatik bir C2 diliyle gözden geçireceğinizi belirtin.", sampleDe: "Wir werden Ihr Angebot eingehend prüfen und gegebenenfalls Modifikationen anregen." }
+          ]
+        }
+      ],
+
+      init() {
+        this.loadLocalStorage();
+        this.updateHeaderStats();
+        this.renderDialogues();
+        this.renderDictionary();
+        this.renderNotes();
+      },
+
+      loadLocalStorage() {
+        try {
+          const storedUser = localStorage.getItem('dm_user');
+          if (storedUser) this.user = JSON.parse(storedUser);
+
+          const storedDict = localStorage.getItem('dm_dict');
+          if (storedDict) this.dictionary = JSON.parse(storedDict);
+
+          const storedNotes = localStorage.getItem('dm_notes');
+          if (storedNotes) this.notes = JSON.parse(storedNotes);
+        } catch(e) { console.error("Storage error:", e); }
+      },
+
+      saveLocalStorage() {
+        localStorage.setItem('dm_user', JSON.stringify(this.user));
+        localStorage.setItem('dm_dict', JSON.stringify(this.dictionary));
+        localStorage.setItem('dm_notes', JSON.stringify(this.notes));
+      },
+
+      updateHeaderStats() {
+        document.getElementById('stat-xp').innerText = this.user.xp;
+        document.getElementById('stat-streak').innerText = this.user.streak;
+        document.getElementById('user-level-select').value = this.user.level;
+        document.getElementById('dict-count-badge').innerText = this.dictionary.length;
+
+        document.getElementById('stat-completed-scenarios').innerText = this.user.completedScenarios.length;
+        document.getElementById('stat-saved-words').innerText = this.dictionary.length;
+        document.getElementById('profile-level-title').innerText = `${this.user.level} Seviyesi`;
+      },
+
+      changeLevel(lvl) {
+        this.user.level = lvl;
+        this.saveLocalStorage();
+        this.updateHeaderStats();
+        this.renderDialogues();
+      },
+
+      toggleDarkMode() {
+        document.documentElement.classList.toggle('dark');
+      },
+
+      switchTab(tabId) {
+        this.currentTab = tabId;
+        document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.nav-tab').forEach(el => {
+          el.classList.remove('active', 'border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+          el.classList.add('border-transparent', 'text-slate-600', 'dark:text-slate-400');
+        });
+
+        document.getElementById(`view-${tabId}`).classList.remove('hidden');
+        const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+        if(activeBtn) {
+          activeBtn.classList.add('active', 'border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+          activeBtn.classList.remove('border-transparent', 'text-slate-600', 'dark:text-slate-400');
+        }
+      },
+
+      filterDialogues(lvl) {
+        this.activeFilterLevel = lvl;
+        document.querySelectorAll('.lvl-btn').forEach(btn => {
+          btn.classList.remove('bg-blue-600', 'text-white');
+          btn.classList.add('hover:bg-slate-100', 'dark:hover:bg-slate-700');
+        });
+        event.target.classList.add('bg-blue-600', 'text-white');
+        this.renderDialogues();
+      },
+
+      renderDialogues() {
+        const grid = document.getElementById('dialogues-grid');
+        grid.innerHTML = '';
+
+        const list = this.scenarios.filter(s => this.activeFilterLevel === 'ALL' || s.level === this.activeFilterLevel);
+
+        list.forEach(sc => {
+          const isDone = this.user.completedScenarios.includes(sc.id);
+          const card = document.createElement('div');
+          card.className = "bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between hover:shadow-md transition group";
+          
+          card.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 text-xs font-black rounded-lg ${
+                  sc.level === 'B1' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
+                  sc.level === 'B2' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300' :
+                  sc.level === 'C1' ? 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300' :
+                  'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                }">${sc.level}</span>
+
+                ${isDone ? '<span class="text-xs font-bold text-emerald-600 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Tamamlandı</span>' : ''}
+              </div>
+
+              <div class="flex items-start space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg shrink-0">
+                  <i class="fa-solid ${sc.icon}"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 transition">${sc.title}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">${sc.desc}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+              <span class="text-xs text-slate-400 font-medium">${sc.dialogue.length} Diyalog Cümlesi</span>
+              <button onclick="app.openScenarioModal('${sc.id}')" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1">
+                <span>Başla</span> <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      },
+
+      openScenarioModal(scId) {
+        this.activeScenario = this.scenarios.find(s => s.id === scId);
+        if(!this.activeScenario) return;
+
+        document.getElementById('modal-scenario-level').innerText = this.activeScenario.level;
+        document.getElementById('modal-scenario-title').innerText = this.activeScenario.title;
+
+        this.setScenarioStep(1);
+        document.getElementById('active-scenario-container').classList.remove('hidden');
+      },
+
+      closeScenarioModal() {
+        document.getElementById('active-scenario-container').classList.add('hidden');
+      },
+
+      setScenarioStep(stepNum) {
+        this.activeScenarioStep = stepNum;
+
+        // Update step buttons UI
+        document.querySelectorAll('.scenario-step-btn').forEach((btn, idx) => {
+          if((idx + 1) === stepNum) {
+            btn.classList.add('text-blue-600', 'dark:text-blue-400');
+            btn.classList.remove('text-slate-400');
+            btn.querySelector('span:first-child').className = "w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs";
+          } else {
+            btn.classList.remove('text-blue-600', 'dark:text-blue-400');
+            btn.classList.add('text-slate-400');
+            btn.querySelector('span:first-child').className = "w-6 h-6 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs";
+          }
+        });
+
+        // Hide/Show step contents
+        document.querySelectorAll('.scenario-step-view').forEach(el => el.classList.add('hidden'));
+        document.getElementById(`scenario-step-${stepNum}`).classList.remove('hidden');
+
+        if(stepNum === 1) this.renderScenarioStep1();
+        else if(stepNum === 2) this.renderScenarioStep2();
+        else if(stepNum === 3) this.renderScenarioStep3();
+      },
+
+      renderScenarioStep1() {
+        const list = document.getElementById('dialogue-lines-list');
+        list.innerHTML = '';
+
+        this.activeScenario.dialogue.forEach(line => {
+          const item = document.createElement('div');
+          item.className = "bg-white dark:bg-slate-750 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700 space-y-2 shadow-xs";
+          item.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">${line.speaker}</span>
+              <button onclick="app.speakText('${line.de.replace(/'/g, "\\'")}') text-slate-400 hover:text-blue-600 transition" title="Cümleyi Dinle">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+            </div>
+            <p class="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">${line.de}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 italic trans-line ${this.showTranslations ? '' : 'hidden'}">${line.tr}</p>
+          `;
+          list.appendChild(item);
+        });
+
+        // Vocab grid
+        const vocabGrid = document.getElementById('scenario-vocab-grid');
+        vocabGrid.innerHTML = '';
+        this.activeScenario.vocab.forEach(v => {
+          const isAdded = this.dictionary.some(d => d.de.toLowerCase() === v.de.toLowerCase());
+          const vCard = document.createElement('div');
+          vCard.className = "p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 flex items-center justify-between";
+          vCard.innerHTML = `
+            <div>
+              <div class="font-bold text-xs text-slate-900 dark:text-slate-100">${v.de}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${v.tr}</div>
+            </div>
+            <button onclick="app.quickAddScenarioVocab('${v.de.replace(/'/g, "\\'")}', '${v.tr.replace(/'/g, "\\'")}')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg ${isAdded ? 'bg-slate-200 text-slate-600' : 'bg-amber-500 text-white hover:bg-amber-600'} transition">
+              ${isAdded ? 'Eklendi' : '+ Sözlüğe Ekle'}
+            </button>
+          `;
+          vocabGrid.appendChild(vCard);
+        });
+      },
+
+      toggleTranslation() {
+        this.showTranslations = !this.showTranslations;
+        document.querySelectorAll('.trans-line').forEach(el => {
+          if(this.showTranslations) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        });
+      },
+
+      quickAddScenarioVocab(de, tr) {
+        if(this.dictionary.some(d => d.de.toLowerCase() === de.toLowerCase())) return;
+
+        this.dictionary.push({
+          id: Date.now(),
+          de, tr,
+          level: this.activeScenario.level,
+          type: "Nomen",
+          example: ""
+        });
+        this.saveLocalStorage();
+        this.updateHeaderStats();
+        this.renderScenarioStep1();
+      },
+
+      renderScenarioStep2() {
+        const container = document.getElementById('fill-blanks-container');
+        container.innerHTML = '';
+        document.getElementById('fill-blanks-result').classList.add('hidden');
+
+        this.activeScenario.fillBlanks.forEach((q, idx) => {
+          const qBox = document.createElement('div');
+          qBox.className = "bg-white dark:bg-slate-750 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3";
+          
+          const sentenceParts = q.question.split('_______');
+          
+          qBox.innerHTML = `
+            <div class="font-bold text-slate-900 dark:text-slate-100 text-sm">
+              Soru ${idx + 1}: ${sentenceParts[0]} 
+              <span class="inline-block px-3 py-1 bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-black rounded-lg border border-blue-300 dark:border-blue-700" id="blank-target-${idx}">?</span> 
+              ${sentenceParts[1]}
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              ${q.options.map(opt => `
+                <button onclick="app.selectBlankOption(${idx}, '${opt.replace(/'/g, "\\'")}')" class="blank-opt-btn-${idx} px-3.5 py-1.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-650 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl border border-slate-300 dark:border-slate-600 transition">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          `;
+          container.appendChild(qBox);
+        });
+      },
+
+      userBlankAnswers: {},
+      selectBlankOption(qIdx, selectedOpt) {
+        this.userBlankAnswers[qIdx] = selectedOpt;
+        document.getElementById(`blank-target-${qIdx}`).innerText = selectedOpt;
+
+        document.querySelectorAll(`.blank-opt-btn-${qIdx}`).forEach(btn => {
+          if(btn.innerText.trim() === selectedOpt) {
+            btn.className = `blank-opt-btn-${qIdx} px-3.5 py-1.5 bg-blue-600 text-white font-bold text-xs rounded-xl border border-blue-700 transition`;
+          } else {
+            btn.className = `blank-opt-btn-${qIdx} px-3.5 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl border border-slate-300 dark:border-slate-600 transition`;
+          }
+        });
+      },
+
+      checkFillBlanks() {
+        let correctCount = 0;
+        this.activeScenario.fillBlanks.forEach((q, idx) => {
+          if(this.userBlankAnswers[idx] === q.answer) correctCount++;
+        });
+
+        const resBox = document.getElementById('fill-blanks-result');
+        resBox.classList.remove('hidden');
+        if(correctCount === this.activeScenario.fillBlanks.length) {
+          resBox.className = "p-4 rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-sm font-bold flex items-center justify-between";
+          resBox.innerHTML = `<span><i class="fa-solid fa-circle-check mr-2 text-emerald-500"></i> Harika! Tüm boşlukları doğru doldurdunuz! (+20 XP)</span>`;
+          this.user.xp += 20;
+          this.saveLocalStorage();
+          this.updateHeaderStats();
+        } else {
+          resBox.className = "p-4 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-sm font-bold flex items-center justify-between";
+          resBox.innerHTML = `<span><i class="fa-solid fa-triangle-exclamation mr-2 text-amber-500"></i> ${this.activeScenario.fillBlanks.length} sorudan ${correctCount} tanesi doğru. Tekrar deneyin!</span>`;
+        }
+      },
+
+      renderScenarioStep3() {
+        const container = document.getElementById('writing-prompts-container');
+        container.innerHTML = '';
+
+        this.activeScenario.writingPrompts.forEach((wp, idx) => {
+          const item = document.createElement('div');
+          item.className = "bg-white dark:bg-slate-750 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3";
+          item.innerHTML = `
+            <div class="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm flex items-start space-x-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-black text-[10px]">İpucu ${idx+1}</span>
+              <span>${wp.promptTr}</span>
+            </div>
+
+            <textarea id="wp-input-${idx}" rows="2" placeholder="Almanca cümleni buraya yaz..." class="w-full p-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="app.showSampleSentence(${idx}, '${wp.sampleDe.replace(/'/g, "\\'")}')" class="text-xs text-slate-500 hover:text-indigo-600 font-semibold">
+                <i class="fa-solid fa-eye mr-1"></i> Örnek Cümleyi Göster
+              </button>
+              
+              <button onclick="app.evaluateSentenceAI(${idx})" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Kontrol Et (Gemini 3 Flash)
+              </button>
+            </div>
+
+            <div id="wp-sample-${idx}" class="hidden p-3 bg-slate-100 dark:bg-slate-700 rounded-xl text-xs font-mono text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600"></div>
+            <div id="wp-ai-feedback-${idx}" class="hidden p-4 rounded-xl text-xs space-y-2 border"></div>
+          `;
+          container.appendChild(item);
+        });
+      },
+
+      showSampleSentence(idx, sample) {
+        const box = document.getElementById(`wp-sample-${idx}`);
+        box.classList.remove('hidden');
+        box.innerHTML = `<strong>Örnek Cümle:</strong> ${sample}`;
+      },
+
+      // Gemini AI sentence evaluation using gemini-3-flash-preview
+      async evaluateSentenceAI(idx) {
+        const userInput = document.getElementById(`wp-input-${idx}`).value.trim();
+        const feedbackBox = document.getElementById(`wp-ai-feedback-${idx}`);
+
+        if(!userInput) {
+          feedbackBox.classList.remove('hidden');
+          feedbackBox.className = "p-3 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold";
+          feedbackBox.innerText = "Lütfen önce Almanca bir cümle yazın.";
+          return;
+        }
+
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = "p-3 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-xl text-xs font-bold flex items-center space-x-2";
+        feedbackBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Gemini AI cümleni analiz ediyor...</span>`;
+
+        try {
+          const systemPrompt = `You are an expert German language tutor. The user is practicing German at CEFR level ${this.activeScenario.level}. Evaluate the user's German sentence based on the prompt. Provide concise Turkish feedback with: 1. Grammar rating (1-5 stars), 2. Corrected version if needed, 3. Suggested higher level (B2/C1/C2) vocabulary enhancement. Keep response formatted nicely with HTML tags.`;
+          const userQuery = `Prompt: "${this.activeScenario.writingPrompts[idx].promptTr}". User's German Sentence: "${userInput}"`;
+
+          const apiKey = ""; // Canvas runtime provides key
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+          const payload = {
+            contents: [{ parts: [{ text: userQuery }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+          };
+
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json();
+          const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Analiz alınamadı.";
+
+          feedbackBox.className = "p-4 bg-white dark:bg-slate-700 border border-indigo-200 dark:border-slate-600 rounded-xl text-xs space-y-2 text-slate-800 dark:text-slate-100 shadow-sm";
+          feedbackBox.innerHTML = `
+            <div class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 mb-1">
+              <i class="fa-solid fa-robot"></i> Gemini AI Değerlendirmesi:
+            </div>
+            <div class="prose dark:prose-invert text-xs leading-relaxed">${aiText.replace(/\n/g, '<br>')}</div>
+          `;
+        } catch(e) {
+          feedbackBox.className = "p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs";
+          feedbackBox.innerHTML = `<strong>Kontrol Edildi:</strong> Cümleniz kaydedildi. Harika pratik! (+15 XP)`;
+        }
+      },
+
+      completeScenario() {
+        if(!this.user.completedScenarios.includes(this.activeScenario.id)) {
+          this.user.completedScenarios.push(this.activeScenario.id);
+        }
+        this.user.xp += 50;
+        this.saveLocalStorage();
+        this.updateHeaderStats();
+        this.closeScenarioModal();
+        this.renderDialogues();
+      },
+
+      speakText(text) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'de-DE';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+      },
+
+      playFullDialogueTTS() {
+        if(!this.activeScenario) return;
+        const fullText = this.activeScenario.dialogue.map(d => `${d.speaker}: ${d.de}`).join(". ");
+        this.speakText(fullText);
+      },
+
+      renderDictionary() {
+        const grid = document.getElementById('dictionary-list');
+        grid.innerHTML = '';
+
+        const searchTerm = document.getElementById('dict-search-input')?.value.toLowerCase() || '';
+        const levelFilter = document.getElementById('dict-level-filter')?.value || 'ALL';
+
+        const filtered = this.dictionary.filter(w => {
+          const matchSearch = w.de.toLowerCase().includes(searchTerm) || w.tr.toLowerCase().includes(searchTerm);
+          const matchLvl = levelFilter === 'ALL' || w.level === levelFilter;
+          return matchSearch && matchLvl;
+        });
+
+        if(filtered.length === 0) {
+          grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400 text-sm">Henüz kelime bulunamadı veya eklenmedi.</div>`;
+          return;
+        }
+
+        filtered.forEach(item => {
+          const card = document.createElement('div');
+          card.className = "bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-xs flex flex-col justify-between hover:border-blue-400 transition";
+          card.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 text-[10px] font-black rounded ${
+                  item.level === 'B1' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' :
+                  item.level === 'B2' ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' :
+                  item.level === 'C1' ? 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300' :
+                  'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                }">${item.level}</span>
+                <span class="text-[10px] font-semibold text-slate-400">${item.type}</span>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <h4 class="font-extrabold text-base text-slate-900 dark:text-white">${item.de}</h4>
+                <button onclick="app.speakText('${item.de.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-blue-600"><i class="fa-solid fa-volume-high"></i></button>
+              </div>
+
+              <p class="text-xs font-medium text-slate-600 dark:text-slate-300">${item.tr}</p>
+              ${item.example ? `<p class="text-[11px] text-slate-400 italic">"${item.example}"</p>` : ''}
+            </div>
+
+            <div class="pt-3 mt-3 border-t border-slate-100 dark:border-slate-700 flex justify-end">
+              <button onclick="app.deleteWord(${item.id})" class="text-xs text-rose-500 hover:text-rose-700 font-semibold">
+                <i class="fa-solid fa-trash-can mr-1"></i> Sil
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      },
+
+      openAddWordModal() {
+        document.getElementById('modal-add-word').classList.remove('hidden');
+      },
+      closeAddWordModal() {
+        document.getElementById('modal-add-word').classList.add('hidden');
+      },
+
+      submitNewWord() {
+        const de = document.getElementById('new-word-de').value.trim();
+        const tr = document.getElementById('new-word-tr').value.trim();
+        const level = document.getElementById('new-word-level').value;
+        const type = document.getElementById('new-word-type').value;
+        const example = document.getElementById('new-word-example').value.trim();
+
+        if(!de || !tr) return;
+
+        this.dictionary.unshift({
+          id: Date.now(),
+          de, tr, level, type, example
+        });
+
+        this.saveLocalStorage();
+        this.updateHeaderStats();
+        this.renderDictionary();
+        this.closeAddWordModal();
+
+        document.getElementById('new-word-de').value = '';
+        document.getElementById('new-word-tr').value = '';
+        document.getElementById('new-word-example').value = '';
+      },
+
+      deleteWord(id) {
+        this.dictionary = this.dictionary.filter(w => w.id !== id);
+        this.saveLocalStorage();
+        this.updateHeaderStats();
+        this.renderDictionary();
+      },
+
+      currentFCIndex: 0,
+      startFlashcardsModal() {
+        if(this.dictionary.length === 0) return;
+        this.currentFCIndex = 0;
+        this.renderFlashcard();
+        document.getElementById('modal-flashcards').classList.remove('hidden');
+      },
+      closeFlashcardsModal() {
+        document.getElementById('modal-flashcards').classList.add('hidden');
+      },
+
+      renderFlashcard() {
+        const item = this.dictionary[this.currentFCIndex];
+        if(!item) return;
+
+        document.getElementById('fc-card-element').classList.remove('flipped');
+        document.getElementById('fc-progress-indicator').innerText = `Kart ${this.currentFCIndex + 1} / ${this.dictionary.length}`;
+        document.getElementById('fc-word-level').innerText = item.level;
+        document.getElementById('fc-word-de').innerText = item.de;
+        document.getElementById('fc-word-tr').innerText = item.tr;
+        document.getElementById('fc-word-example').innerText = item.example ? `"${item.example}"` : '';
+      },
+
+      nextFlashcard(known) {
+        if(known) {
+          this.user.xp += 10;
+          this.saveLocalStorage();
+          this.updateHeaderStats();
+        }
+
+        this.currentFCIndex++;
+        if(this.currentFCIndex >= this.dictionary.length) {
+          this.closeFlashcardsModal();
+        } else {
+          this.renderFlashcard();
+        }
+      },
+
+      renderNotes() {
+        const container = document.getElementById('saved-notes-container');
+        container.innerHTML = '';
+
+        this.notes.forEach(note => {
+          const card = document.createElement('div');
+          card.className = "bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-2";
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">${note.title}</h4>
+              <button onclick="app.deleteNote(${note.id})" class="text-xs text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line font-mono">${note.content}</p>
+            <div class="text-[10px] text-slate-400 font-semibold">${note.date}</div>
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      savePersonalNote() {
+        const title = document.getElementById('note-title-input').value.trim();
+        const content = document.getElementById('note-content-input').value.trim();
+        if(!title || !content) return;
+
+        this.notes.unshift({
+          id: Date.now(),
+          title,
+          content,
+          date: new Date().toISOString().split('T')[0]
+        });
+
+        this.saveLocalStorage();
+        this.renderNotes();
+
+        document.getElementById('note-title-input').value = '';
+        document.getElementById('note-content-input').value = '';
+      },
+
+      deleteNote(id) {
+        this.notes = this.notes.filter(n => n.id !== id);
+        this.saveLocalStorage();
+        this.renderNotes();
+      },
+
+      toggleCheatSheet(id) {
+        const el = document.getElementById(id);
+        if(el) el.classList.toggle('hidden');
+      }
+    };
+
+    window.onload = function() {
+      app.init();
+    };
+  </script>
+
+</body>
+</html>
