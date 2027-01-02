@@ -656,6 +656,8 @@
     </div>
   </div>
 
+  <script src="audio/list.js"></script>
+  <script src="german-voice.js"></script>
   <script>
     /* Global Application State & Logic */
     const app = {
@@ -940,6 +942,7 @@
       },
 
       closeScenarioModal() {
+        GermanVoice.stop();
         document.getElementById('active-scenario-container').classList.add('hidden');
       },
 
@@ -1141,19 +1144,18 @@
         this.renderDialogues();
       },
 
+      // text: one text or several that are spoken one after the other, see german-voice.js
       speakText(text) {
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'de-DE';
-        utterance.rate = 0.9;
-        window.speechSynthesis.speak(utterance);
+        GermanVoice.say(text, {
+          onMissing: () => alert(document.documentElement.lang === 'de'
+            ? 'Auf diesem Gerät fehlt eine deutsche Stimme. Du kannst sie in den Einstellungen des Geräts hinzufügen.'
+            : 'Cihazınızda Almanca ses yok. Ayarlardan Almanca sesi ekleyebilirsiniz.'),
+        });
       },
 
       playFullDialogueTTS() {
         if(!this.activeScenario) return;
-        const fullText = this.activeScenario.dialogue.map(d => `${d.speaker}: ${d.de}`).join(". ");
-        this.speakText(fullText);
+        this.speakText(this.activeScenario.dialogue.map(d => d.de));
       },
 
       renderDictionary() {
